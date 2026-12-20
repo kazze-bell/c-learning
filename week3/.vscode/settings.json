@@ -1,0 +1,5 @@
+{
+    "editor.suggest.selectionMode": "always",
+    "markdown.editor.quickSuggestions": false,
+    "editor.parameterHints.enabled": false
+}
