@@ -13,7 +13,7 @@ struct block {
 };
 
 static char heap[HEAP_SIZE];
-static struct block *freelist = NULL;
+static struct block *freelist = NULL;   /*freelist 是 free-list 的头指针：它指向第一个空闲块*/
 
 int main(void){
     heap_init();
@@ -49,9 +49,9 @@ my_free(a); → 再 my_malloc(16) → 应该拿回同一个地址
 
 void heap_init(void)
 {
-    freelist = (struct block *)heap;    
-/*需要转换类型 ✓：freelist 是 struct block *，而 heap（数组名）是 char *，
-两边类型不一致，所以必须加 (struct block *) 才能赋值。*/    
+    freelist = (struct block *)heap;    /*需要转换类型 ✓：freelist 是 struct block *，而 heap（数组名）是
+                                         char *，两边类型不一致，所以必须加 (struct block *) 才能赋值。*/   
+
     freelist->size = sizeof(heap) - sizeof(struct block);   /* 填 */
     freelist->next = NULL;
 }
@@ -59,7 +59,7 @@ void heap_init(void)
 
 void *my_malloc(size_t n){
     n = (n+7) / 8 * 8;
-    struct block *p = freelist;
+    struct block *p = freelist;     /* p是待分配空间在这时 */
     struct block *prev = NULL;
     while(p != NULL && p->size < n){
         prev = p;
@@ -75,12 +75,12 @@ void *my_malloc(size_t n){
         rest->next   = p->next ;
         p->size      = n ;
 
-        if (prev == NULL)
+        if (prev == NULL)              
             freelist = rest;
         else
-            prev->next = rest;
+            prev->next = rest;          /*可分配空间的链由 prev 接上，p 被分配出去*/
     }
-    else{
+    else{                                       /* 不够切 */
         if(prev == NULL)    
             freelist = p->next;
 
@@ -92,9 +92,9 @@ void *my_malloc(size_t n){
 
 void my_free(void *p)
 {
-    if (p == NULL) return;           /* 可选 */
+    if (p == NULL) return;
 
-    struct block *b = (struct block *)((char*)p -sizeof(struct block));  /* 从 p 退回 header */
-    b->next = freelist;
-    freelist = b;
+    struct block *b = (struct block *)((char*)p -sizeof(struct block));  /* 从 p 退回 header，数据区和头都还 */
+    b->next = freelist;     /*  后续待分配空间指向转给b->next  */
+    freelist = b;           /*  b回归可分配空间  */
 }
